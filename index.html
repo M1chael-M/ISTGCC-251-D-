@@ -37,6 +37,7 @@
       <button type="button" class="nav-btn active" data-view="orar" role="tab" aria-selected="true">Orar</button>
       <button type="button" class="nav-btn" data-view="teme" role="tab" aria-selected="false">Teme</button>
       <button type="button" class="nav-btn" data-view="calendar" role="tab" aria-selected="false">Calendar</button>
+      <button type="button" class="nav-btn" data-view="evaluari" role="tab" aria-selected="false">Evaluări</button>
     </nav>
 
     <section id="view-orar" class="view">
@@ -120,6 +121,33 @@
         <div id="cal-result" class="cal-result"></div>
       </section>
     </section>
+
+    <section id="view-evaluari" class="view hidden" hidden>
+      <section class="panel eval-panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div>
+              <p class="label">Evaluări · Grupa ta</p>
+              <h2 id="eval-active-group">—</h2>
+            </div>
+          </div>
+          <div class="week-side">
+            <div class="tab-toggle" role="group" aria-label="Tipul evaluării">
+              <button type="button" class="tab-btn active" data-eval-type="all">Toate</button>
+              <button type="button" class="tab-btn" data-eval-type="atestare">Atestări</button>
+              <button type="button" class="tab-btn" data-eval-type="colocviu">Colocvii</button>
+              <button type="button" class="tab-btn" data-eval-type="examen">Examene</button>
+            </div>
+            <div class="tab-toggle" role="group" aria-label="Filtru evaluări">
+              <button type="button" class="tab-btn active" data-eval-tab="active">Active</button>
+              <button type="button" class="tab-btn" data-eval-tab="archive">Arhivă</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="eval-list" class="homework-list"></div>
+      </section>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -129,6 +157,7 @@
 
   <script src="data.js"></script>
   <script src="homework.js"></script>
+  <script src="evaluari.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

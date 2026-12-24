@@ -426,6 +426,27 @@ main,
   border-left-color: #7c3aed;
 }
 
+.lesson.evaluation { border-left-color: var(--steel); }
+.lesson.type-atestare { border-left-color: #b45309; }
+.lesson.type-colocviu { border-left-color: #0f766e; }
+.lesson.type-examen { border-left-color: #b91c1c; }
+.badge.type-atestare { background: rgba(180, 83, 9, 0.14); color: #92400e; }
+.badge.type-colocviu { background: rgba(15, 118, 110, 0.12); color: #0f766e; }
+.badge.type-examen { background: rgba(185, 28, 28, 0.12); color: #b91c1c; }
+
+.eval-link {
+  margin-top: 0.55rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--safety-dark);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .date-controls {
   display: flex;
   flex-wrap: wrap;
@@ -599,6 +620,11 @@ main,
   .tab-btn {
     flex: 1;
     text-align: center;
+  }
+
+  .eval-panel .tab-btn {
+    padding-inline: 0.3rem;
+    font-size: 0.88rem;
   }
 
   .main-nav {

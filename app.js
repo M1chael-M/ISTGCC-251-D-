@@ -29,6 +29,13 @@
   const calError = document.getElementById("cal-error");
   const calResult = document.getElementById("cal-result");
 
+  const viewEval = document.getElementById("view-evaluari");
+  const evalList = document.getElementById("eval-list");
+  const evalGroupEl = document.getElementById("eval-active-group");
+
+  let evalTab = "active";
+  let evalType = "all";
+
   let selectedGroup = localStorage.getItem(STORAGE_KEY) || "";
   let weekMode = "auto";
   let homeworkTab = "active";
@@ -202,7 +209,7 @@
   }
 
   function syncHomeworkTabs() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    document.querySelectorAll("[data-homework-tab]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.homeworkTab === homeworkTab);
     });
   }
@@ -232,6 +239,107 @@
       ? items.map(renderHomeworkItem).join("")
       : `<p class="empty-day">${
           homeworkTab === "active" ? "Nu sunt teme active momentan." : "Arhiva este goală deocamdată."
+        }</p>`;
+  }
+
+  // --- Evaluări (date din evaluari.js) ---
+  const evalTypes = {
+    atestare: "Atestare",
+    colocviu: "Colocviu",
+    examen: "Examen",
+  };
+
+  const evalAliases = {
+    "аттестация": "atestare",
+    "зачет": "colocviu",
+    "зачёт": "colocviu",
+    "экзамен": "examen",
+  };
+
+  function getEvaluations() {
+    const list = (window.EVALUARI_DATA && window.EVALUARI_DATA[selectedGroup]) || [];
+    return list
+      .filter((item) => item && item.subject && String(item.date || "").trim())
+      .map((item) => {
+        const type = String(item.type || "").trim().toLowerCase();
+        return { ...item, type: evalAliases[type] || type, day: parseDateInput(item.date) };
+      });
+  }
+
+  // Sortare după dată, apoi după oră. Datele greșite apar primele, ca să fie observate.
+  function compareEvaluations(a, b) {
+    const diff = (a.day ? a.day.getTime() : 0) - (b.day ? b.day.getTime() : 0);
+    return diff || String(a.time || "").padStart(5, "0").localeCompare(String(b.time || "").padStart(5, "0"));
+  }
+
+  function daysLeftText(day) {
+    const days = Math.round((day - startOfDay(new Date())) / (24 * 60 * 60 * 1000));
+    if (days < 0) return "";
+    if (days === 0) return "azi";
+    if (days === 1) return "mâine";
+    return days < 20 ? `peste ${days} zile` : `peste ${days} de zile`;
+  }
+
+  function renderEvaluation(item, { inCalendar = false } = {}) {
+    const known = Object.prototype.hasOwnProperty.call(evalTypes, item.type);
+    const typeText = known ? evalTypes[item.type] : item.type || "Evaluare";
+    const typeClass = known ? ` type-${item.type}` : "";
+
+    let dateText = `Dată greșită: ${item.date}`;
+    let left = "";
+    if (item.day) {
+      dateText = `${dayNames[(item.day.getDay() + 6) % 7]}, ${formatDateInput(item.day)}`;
+      left = daysLeftText(item.day);
+    }
+    const when = inCalendar ? item.time || "Ora neanunțată" : [dateText, item.time].filter(Boolean).join(" · ");
+
+    const teacher = item.teacher
+      ? `<span><strong>Cadru:</strong> ${escapeHtml(item.teacher)}</span>`
+      : "";
+    const room = item.room ? `<span><strong>Sala:</strong> ${escapeHtml(item.room)}</span>` : "";
+    const note = item.note ? `<span>${escapeHtml(item.note)}</span>` : "";
+    const link =
+      !inCalendar && item.day
+        ? `<button type="button" class="eval-link" data-date="${formatDateIso(item.day)}">Vezi în calendar</button>`
+        : "";
+
+    return `<article class="lesson evaluation${typeClass}">
+      <div class="lesson-top">
+        <span class="time">${escapeHtml(when)}</span>
+        <span class="badge${typeClass}">${escapeHtml(typeText)}</span>
+        ${left && !inCalendar ? `<span class="badge week-impara">${escapeHtml(left)}</span>` : ""}
+      </div>
+      <p class="subject">${escapeHtml(item.subject)}</p>
+      <div class="meta-row">${teacher}${room}${note}</div>
+      ${link}
+    </article>`;
+  }
+
+  function renderEvaluations() {
+    evalGroupEl.textContent = selectedGroup || "—";
+
+    document.querySelectorAll("[data-eval-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.evalTab === evalTab);
+    });
+    document.querySelectorAll("[data-eval-type]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.evalType === evalType);
+    });
+
+    if (!selectedGroup) {
+      evalList.innerHTML = `<p class="empty-day">Alege întâi grupa în fila „Orar" — evaluările se afișează separat pentru fiecare grupă.</p>`;
+      return;
+    }
+
+    const today = startOfDay(new Date());
+    const items = getEvaluations()
+      .filter((item) => evalType === "all" || item.type === evalType)
+      .filter((item) => (!item.day || item.day >= today) === (evalTab === "active"))
+      .sort((a, b) => (evalTab === "active" ? compareEvaluations(a, b) : compareEvaluations(b, a)));
+
+    evalList.innerHTML = items.length
+      ? items.map((item) => renderEvaluation(item)).join("")
+      : `<p class="empty-day">${
+          evalTab === "active" ? "Nu sunt evaluări programate momentan." : "Arhiva este goală deocamdată."
         }</p>`;
   }
 
@@ -305,12 +413,20 @@
       .sort((a, b) => (a.slot || 0) - (b.slot || 0));
 
     const dateText = `${calDate.getDate()} ${monthNames[calDate.getMonth()]} ${calDate.getFullYear()}`;
+    const hasEval = getEvaluations().some((item) => item.day && isSameDay(item.day, calDate));
     const status = isWeekend
-      ? `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · zi liberă`
+      ? `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · ${hasEval ? "evaluare" : "zi liberă"}`
       : `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · ${lessons.length} ${lessons.length === 1 ? "oră" : "ore"}`;
 
+    const evals = getEvaluations()
+      .filter((item) => item.day && isSameDay(item.day, calDate))
+      .sort(compareEvaluations);
+    const evalBody = evals.map((item) => renderEvaluation(item, { inCalendar: true })).join("");
+
     let body;
-    if (isWeekend) {
+    if (isWeekend && evals.length) {
+      body = "";
+    } else if (isWeekend) {
       body = `<p class="empty-day">Zi liberă — ${escapeHtml(dayName.toLowerCase())} nu sunt ore.</p>`;
     } else if (!lessons.length) {
       body = `<p class="empty-day">Fără ore în această zi (săptămâna ${escapeHtml(weekLabel(weekType).toLowerCase())}).</p>`;
@@ -322,6 +438,7 @@
       <h3 class="day-head">${escapeHtml(dayName)} · ${escapeHtml(dateText)}${isToday ? " · azi" : ""}</h3>
       <div class="day-body">
         <p class="week-status">${status}</p>
+        ${evalBody}
         ${body}
       </div>
     </section>`;
@@ -354,7 +471,7 @@
     setCalDate(parsed);
   }
 
-  const views = { orar: viewOrar, teme: viewTeme, calendar: viewCalendar };
+  const views = { orar: viewOrar, teme: viewTeme, calendar: viewCalendar, evaluari: viewEval };
 
   function switchView(view) {
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -370,6 +487,7 @@
     });
 
     if (view === "teme") renderHomework();
+    if (view === "evaluari") renderEvaluations();
     if (view === "calendar") {
       calInput.value = formatDateInput(calDate);
       calNative.value = formatDateIso(calDate);
@@ -422,11 +540,27 @@
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
 
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
+  document.querySelectorAll("[data-homework-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       homeworkTab = btn.dataset.homeworkTab;
       renderHomework();
     });
+  });
+
+  // --- Evaluări ---
+  document.querySelectorAll("[data-eval-tab], [data-eval-type]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.evalTab) evalTab = btn.dataset.evalTab;
+      if (btn.dataset.evalType) evalType = btn.dataset.evalType;
+      renderEvaluations();
+    });
+  });
+
+  evalList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-date]");
+    if (!btn) return;
+    calDate = parseDateInput(btn.dataset.date);
+    switchView("calendar");
   });
 
   // --- Calendar: scriere manuală a datei ---
