@@ -434,6 +434,31 @@ main,
 .badge.type-colocviu { background: rgba(15, 118, 110, 0.12); color: #0f766e; }
 .badge.type-examen { background: rgba(185, 28, 28, 0.12); color: #b91c1c; }
 
+.eval-panel .evaluation {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+
+.eval-date {
+  flex: 0 0 3.6rem;
+  display: grid;
+  justify-items: center;
+  padding: 0.45rem 0;
+  border-radius: 10px;
+  background: var(--steel);
+  color: #fff7ed;
+}
+
+.eval-date strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.eval-date span { font-size: 0.8rem; }
+
 .eval-link {
   margin-top: 0.55rem;
   padding: 0;

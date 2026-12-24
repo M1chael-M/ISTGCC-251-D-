@@ -259,16 +259,17 @@
   function getEvaluations() {
     const list = (window.EVALUARI_DATA && window.EVALUARI_DATA[selectedGroup]) || [];
     return list
-      .filter((item) => item && item.subject && String(item.date || "").trim())
+      .filter((item) => item && item.subject)
       .map((item) => {
         const type = String(item.type || "").trim().toLowerCase();
-        return { ...item, type: evalAliases[type] || type, day: parseDateInput(item.date) };
+        return { ...item, type: evalAliases[type] || type, day: parseDateInput(item.date), date: String(item.date || "").trim() };
       });
   }
 
   // Sortare după dată, apoi după oră. Datele greșite apar primele, ca să fie observate.
   function compareEvaluations(a, b) {
-    const diff = (a.day ? a.day.getTime() : 0) - (b.day ? b.day.getTime() : 0);
+    const rank = (x) => (x.day ? x.day.getTime() : x.date ? 0 : Number.MAX_SAFE_INTEGER);
+    const diff = rank(a) - rank(b);
     return diff || String(a.time || "").padStart(5, "0").localeCompare(String(b.time || "").padStart(5, "0"));
   }
 
@@ -285,7 +286,7 @@
     const typeText = known ? evalTypes[item.type] : item.type || "Evaluare";
     const typeClass = known ? ` type-${item.type}` : "";
 
-    let dateText = `Dată greșită: ${item.date}`;
+    let dateText = item.date ? `Dată greșită: ${item.date}` : "Data urmează";
     let left = "";
     if (item.day) {
       dateText = `${dayNames[(item.day.getDay() + 6) % 7]}, ${formatDateInput(item.day)}`;
@@ -303,7 +304,16 @@
         ? `<button type="button" class="eval-link" data-date="${formatDateIso(item.day)}">Vezi în calendar</button>`
         : "";
 
+    const tile = inCalendar
+      ? ""
+      : `<div class="eval-date" aria-hidden="true">${
+          item.day
+            ? `<strong>${item.day.getDate()}</strong><span>${monthNames[item.day.getMonth()].slice(0, 3)}</span>`
+            : "<strong>?</strong>"
+        }</div>`;
+
     return `<article class="lesson evaluation${typeClass}">
+      ${tile}<div>
       <div class="lesson-top">
         <span class="time">${escapeHtml(when)}</span>
         <span class="badge${typeClass}">${escapeHtml(typeText)}</span>
@@ -312,6 +322,7 @@
       <p class="subject">${escapeHtml(item.subject)}</p>
       <div class="meta-row">${teacher}${room}${note}</div>
       ${link}
+      </div>
     </article>`;
   }
 
@@ -413,18 +424,21 @@
       .sort((a, b) => (a.slot || 0) - (b.slot || 0));
 
     const dateText = `${calDate.getDate()} ${monthNames[calDate.getMonth()]} ${calDate.getFullYear()}`;
-    const hasEval = getEvaluations().some((item) => item.day && isSameDay(item.day, calDate));
-    const status = isWeekend
-      ? `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · ${hasEval ? "evaluare" : "zi liberă"}`
-      : `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · ${lessons.length} ${lessons.length === 1 ? "oră" : "ore"}`;
-
     const evals = getEvaluations()
       .filter((item) => item.day && isSameDay(item.day, calDate))
       .sort(compareEvaluations);
-    const evalBody = evals.map((item) => renderEvaluation(item, { inCalendar: true })).join("");
+    const exams = evals.filter((item) => item.type === "examen");
+    const evalBody = (exams.length ? exams : evals).map((item) => renderEvaluation(item, { inCalendar: true })).join("");
+
+    const hasEval = evals.length > 0;
+    const status = exams.length
+      ? `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · zi de examen`
+      : isWeekend
+      ? `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · ${hasEval ? "evaluare" : "zi liberă"}`
+      : `Săptămâna <strong>${escapeHtml(weekLabel(weekType).toLowerCase())}</strong> · ${lessons.length} ${lessons.length === 1 ? "oră" : "ore"}`;
 
     let body;
-    if (isWeekend && evals.length) {
+    if (exams.length || (isWeekend && evals.length)) {
       body = "";
     } else if (isWeekend) {
       body = `<p class="empty-day">Zi liberă — ${escapeHtml(dayName.toLowerCase())} nu sunt ore.</p>`;
