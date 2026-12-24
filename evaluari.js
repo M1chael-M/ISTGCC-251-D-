@@ -18,25 +18,25 @@
 
 window.EVALUARI_DATA = {
   "ISTGCC-251": [
-    { subject: "Electrotehnica aplicată", type: "", date: "", time: "", teacher: "Chiciuc A", room: "", note: "" },
-    { subject: "Termotehnica construcțiilor", type: "", date: "", time: "", teacher: "Begleţ N.", room: "", note: "" },
-    { subject: "Hidraulica", type: "", date: "", time: "", teacher: "Șaragov I.", room: "", note: "" },
-    { subject: "Clădiri civile", type: "", date: "", time: "", teacher: "Ciobanu N.", room: "", note: "" },
-    { subject: "L. străină III", type: "", date: "", time: "", teacher: "", room: "", note: "" },
-    { subject: "Rezistența materialelor", type: "", date: "", time: "", teacher: "Balan V.", room: "", note: "" },
-    { subject: "Materiale de construcții", type: "", date: "", time: "", teacher: "Proaspăt E.", room: "", note: "" },
-    { subject: "Matematici speciale", type: "", date: "", time: "", teacher: "Leah I.", room: "", note: "" }
+    { subject: "Electrotehnica aplicată", type: "examen", date: "18.01.2027", time: "09:45", teacher: "Chiciuc A", room: "10-331", note: "" },
+    { subject: "Termotehnica construcțiilor", type: "examen", date: "16.12.2026", time: "09:00", teacher: "Begleţ N.", room: "9-240", note: "" },
+    { subject: "Hidraulica", type: "examen", date: "24.12.2026", time: "09:00", teacher: "Șaragov I.", room: "9-134", note: "" },
+    { subject: "Clădiri civile", type: "examen", date: "18.12.2026", time: "09:00", teacher: "Ciobanu N.", room: "10-129", note: "" },
+    { subject: "L. străină III", type: "examen", date: "14.12.2026", time: "09:00", teacher: "Cebotari S.", room: "10-112", note: "" },
+    { subject: "Rezistența materialelor", type: "examen", date: "12.01.2027", time: "11:30", teacher: "Balan V.", room: "10-123", note: "" },
+    { subject: "Materiale de construcții", type: "examen", date: "20.01.2027", time: "15:00", teacher: "Proaspăt E.", room: "9-P20", note: "" },
+    { subject: "Matematici speciale", type: "examen", date: "22.01.2027", time: "14:00", teacher: "Leah I.", room: "10-416", note: "" }
   ],
   "ISTGCC-251 D": [
-    { subject: "Electrotehnica aplicată", type: "", date: "", time: "", teacher: "Chiciuc A.", room: "", note: "" },
-    { subject: "Termotehnica construcțiilor", type: "", date: "", time: "", teacher: "Begleț N.", room: "", note: "" },
-    { subject: "Hidraulica", type: "", date: "", time: "", teacher: "Șaragov I.", room: "", note: "" },
-    { subject: "Clădiri civile", type: "", date: "", time: "", teacher: "Ciobanu N.", room: "", note: "" },
-    { subject: "L. străină III", type: "", date: "", time: "", teacher: "", room: "", note: "" },
-    { subject: "Rezistența materialelor", type: "", date: "", time: "", teacher: "Balan V.", room: "", note: "" },
-    { subject: "Matematici speciale", type: "", date: "", time: "", teacher: "Leah I.", room: "", note: "" },
-    { subject: "Sisteme de alimentare cu gaze I", type: "", date: "", time: "", teacher: "Haiducova M.", room: "", note: "" },
-    { subject: "RAAC", type: "", date: "", time: "", teacher: "Chetrari N.", room: "", note: "" },
-    { subject: "Generatoare de căldură", type: "", date: "", time: "", teacher: "Andoni N.", room: "", note: "" }
+    { subject: "Electrotehnica aplicată", type: "examen", date: "18.01.2027", time: "09:45", teacher: "Chiciuc A", room: "10-331", note: "" },
+    { subject: "Termotehnica construcțiilor", type: "examen", date: "16.12.2026", time: "09:00", teacher: "Begleț N.", room: "9-240", note: "" },
+    { subject: "Hidraulica", type: "examen", date: "21.12.2026", time: "10:00", teacher: "Șaragov I.", room: "9-134", note: "" },
+    { subject: "Clădiri civile", type: "examen", date: "18.12.2026", time: "09:00", teacher: "Ciobanu N.", room: "10-129", note: "" },
+    { subject: "L. străină III", type: "examen", date: "14.12.2026", time: "09:00", teacher: "Cebotari S.", room: "10-112", note: "" },
+    { subject: "Rezistența materialelor", type: "examen", date: "12.01.2027", time: "11:30", teacher: "Balan V.", room: "10-123", note: "" },
+    { subject: "Matematici speciale", type: "examen", date: "22.01.2027", time: "14:00", teacher: "Leah I.", room: "10-416", note: "" },
+    { subject: "Sisteme de alimentare cu gaze I", type: "examen", date: "20.01.2027", time: "11:30", teacher: "Haiducova M.", room: "9-332", note: "" },
+    { subject: "RAAC", type: "examen", date: "15.01.2027", time: "09:45", teacher: "Chetrari N.", room: "9-142", note: "" },
+    { subject: "Generatoare de căldură", type: "examen", date: "23.12.2026", time: "11:00", teacher: "Andoni N.", room: "9-242", note: "" }
   ]
 };
